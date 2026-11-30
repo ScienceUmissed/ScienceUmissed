@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin | ScienceUmissed Academy</title>
+<link rel="icon" href="ScienceUmissed-logo-dark-bg.svg" type="image/svg+xml">
+<style>
+:root{--t9:#072a34;--t8:#0b3c49;--t7:#0f4c5c;--t6:#165f72;--sky:#6fc2d4;--amber:#ffb627;--amber2:#ffc650;--mist:#a9c3cb;--red:#ff8a80}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--t9);color:#fff;line-height:1.5}
+header{background:var(--t8);border-bottom:3px solid var(--amber)}
+.header-inner{max-width:1000px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.header-inner img{height:52px;display:block}
+.user-area{display:flex;align-items:center;gap:14px;color:var(--mist);font-size:.95rem}
+.user-area p{margin:0}
+.btn{display:inline-block;background:var(--amber);color:var(--t8);border:2px solid var(--amber);padding:9px 18px;border-radius:8px;font-weight:700;font-size:.92rem;cursor:pointer;text-decoration:none;transition:.15s}
+.btn:hover{background:var(--amber2);border-color:var(--amber2)}
+.btn.ghost{background:transparent;color:var(--amber)}
+.btn.ghost:hover{background:var(--amber);color:var(--t8)}
+.btn.danger{background:transparent;color:var(--red);border-color:var(--red)}
+.btn.danger:hover{background:var(--red);color:var(--t9)}
+.btn.sm{padding:6px 12px;font-size:.85rem}
+.tabs{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:26px 20px 6px}
+.tabs button{padding:10px 22px;border:2px solid var(--sky);border-radius:999px;background:transparent;color:var(--sky);font-weight:700;cursor:pointer}
+.tabs button:hover{background:rgba(111,194,212,.15)}
+.tabs button.active{background:var(--amber);border-color:var(--amber);color:var(--t8)}
+.content{max-width:900px;margin:0 auto;padding:20px}
+h3{margin:0 0 12px;font-size:1.3rem;padding-left:12px;border-left:4px solid var(--amber)}
+.card{background:var(--t7);border:1px solid rgba(111,194,212,.22);border-radius:12px;padding:18px;margin:14px 0}
+.card h4{margin:0 0 6px}
+.muted{color:var(--mist)}
+a{color:var(--sky)} a:hover{color:var(--amber)}
+video{width:100%;border-radius:8px;background:#000}
+.hidden{display:none!important}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+label{display:block;margin:12px 0 4px;font-size:.9rem;color:var(--mist)}
+input,select{width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(111,194,212,.4);background:var(--t8);color:#fff;font:inherit}
+input::placeholder{color:#7fa3ad}
+input[type=file]{padding:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.msg{margin:12px 0 0;padding:10px 12px;border-radius:8px;font-size:.92rem}
+.msg.err{background:rgba(255,138,128,.15);color:var(--red)}
+.msg.ok{background:rgba(111,194,212,.18);color:var(--sky)}
+.auth{max-width:440px;margin:36px auto;padding:0 20px}
+.auth .btn{width:100%;margin-top:18px;padding:12px}
+.auth p.alt{text-align:center;margin-top:16px}
+.row{display:grid;grid-template-columns:2fr 90px 1.4fr 1.2fr;gap:10px;align-items:end}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:700;background:var(--amber);color:var(--t8)}
+.badge.approved{background:var(--sky)} .badge.rejected{background:var(--red)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+@media(max-width:640px){.grid2,.row{grid-template-columns:1fr}.header-inner{justify-content:center}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head><body>
+<header><div class="header-inner">
+  <img src="ScienceUmissed-logo-dark-bg.svg" alt="ScienceUmissed Academy">
+  <div class="user-area"><p>Admin</p><a class="btn ghost sm" href="index.html">View site</a><button class="btn ghost sm" onclick="logout()">Logout</button></div>
+</div></header>
+
+<div class="tabs">
+  <button id="t-students" class="active" onclick="tab('students')">Students <span id="pendingCount" class="badge hidden"></span></button>
+  <button id="t-videos" onclick="tab('videos')">Videos</button>
+  <button id="t-schedule" onclick="tab('schedule')">Class Schedule</button>
+</div>
+
+<div class="content">
+
+  <section id="students">
+    <h3>Students</h3>
+    <div class="filters" id="filters"></div>
+    <div id="studentList"></div>
+  </section>
+
+  <section id="videos" class="hidden">
+    <h3>Upload a video</h3>
+    <form class="card" id="vf">
+      <label for="vtitle">Title</label><input id="vtitle" required>
+      <div class="grid2">
+        <div><label for="vsubject">Subject</label><select id="vsubject"><option value="math">Mathematics</option><option value="physics">Physical Sciences</option></select></div>
+        <div><label for="vgrade">For</label><select id="vgrade"><option value="">Grade 11 &amp; 12</option><option value="11">Grade 11 only</option><option value="12">Grade 12 only</option></select></div>
+      </div>
+      <label for="vfile">Video file</label><input id="vfile" type="file" accept="video/*">
+      <label for="vurl">...or paste a link instead</label><input id="vurl" type="url" placeholder="https://">
+      <div class="actions"><button class="btn" id="vgo">Upload</button></div>
+      <div id="vmsg" class="msg hidden"></div>
+    </form>
+    <h3 style="margin-top:28px">Uploaded videos</h3>
+    <div id="videoList"></div>
+  </section>
+
+  <section id="schedule" class="hidden">
+    <h3>Class schedule (shown on the home page)</h3>
+    <form class="card" id="sf">
+      <label for="slink">Teams class link</label><input id="slink" type="url" placeholder="https://teams.microsoft.com/...">
+      <h4 style="margin-top:20px">Grade 11</h4>
+      <label for="g11t">Topic</label><input id="g11t">
+      <div class="grid2"><div><label for="g11s">Start</label><input id="g11s" placeholder="e.g. Tue 17:00"></div><div><label for="g11e">End</label><input id="g11e" placeholder="e.g. 18:30"></div></div>
+      <h4 style="margin-top:20px">Grade 12</h4>
+      <label for="g12t">Topic</label><input id="g12t">
+      <div class="grid2"><div><label for="g12s">Start</label><input id="g12s" placeholder="e.g. Thu 17:00"></div><div><label for="g12e">End</label><input id="g12e" placeholder="e.g. 18:30"></div></div>
+      <div class="actions"><button class="btn">Save schedule</button></div>
+      <div id="smsg" class="msg hidden"></div>
+    </form>
+  </section>
+
+</div>
+<script src="config.js"></script>
+<script src="admin.js"></script>
+</body></html>

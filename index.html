@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ScienceUmissed Academy | Maths & Physical Sciences</title>
+<link rel="icon" href="ScienceUmissed-logo-dark-bg.svg" type="image/svg+xml">
+
+<style>
+:root{
+  --teal-900:#072a34;   /* page background */
+  --teal-800:#0b3c49;   /* logo background / header */
+  --teal-700:#0f4c5c;   /* cards */
+  --sky:#6fc2d4;
+  --amber:#ffb627;
+  --amber-hover:#ffc650;
+  --mist:#a9c3cb;
+  --white:#ffffff;
+}
+
+*{ box-sizing:border-box; }
+
+body{
+  margin:0;
+  font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+  background:var(--teal-900);
+  color:var(--white);
+  line-height:1.55;
+  overflow-x:hidden;
+}
+
+/* FLOATING SYMBOLS (behind everything) */
+.symbols{
+  position:fixed;
+  inset:0;
+  overflow:hidden;
+  pointer-events:none;
+  z-index:0;
+}
+
+.symbols span{
+  position:absolute;
+  top:0;
+  font-size:22px;
+  color:rgba(111,194,212,0.28);
+  animation:float 12s linear infinite;
+}
+
+@keyframes float{
+  0%{ transform:translateY(100vh) rotate(0deg); opacity:0; }
+  50%{ opacity:1; }
+  100%{ transform:translateY(-10vh) rotate(360deg); opacity:0; }
+}
+
+header, .hero, .section, footer{ position:relative; z-index:1; }
+
+/* HEADER */
+header{
+  background:var(--teal-800);
+  border-bottom:4px solid var(--amber);
+  text-align:center;
+  padding:18px 20px;
+}
+
+.logo{
+  height:96px;
+  width:auto;
+  max-width:100%;
+  display:block;
+  margin:0 auto;
+}
+
+/* HERO */
+.hero{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:30px;
+  padding:50px 20px 30px;
+  max-width:1100px;
+  margin:auto;
+}
+
+.hero-text{ max-width:520px; flex:1 1 360px; }
+
+.hero-text h2{
+  font-size:2.4rem;
+  line-height:1.15;
+  margin:0 0 14px;
+}
+
+.hero-text h2 span{ color:var(--amber); }
+
+.hero-text > p{ color:var(--mist); font-size:1.05rem; }
+
+.hero img{
+  width:300px;
+  max-width:100%;
+  border-radius:20px;
+  border:3px solid var(--sky);
+  box-shadow:0 0 40px rgba(111,194,212,0.35);
+}
+
+/* SECTION */
+.section{
+  padding:30px 20px 50px;
+  max-width:1000px;
+  margin:auto;
+}
+
+/* CARD */
+.card{
+  background:var(--teal-700);
+  border:1px solid rgba(111,194,212,0.22);
+  padding:25px;
+  border-radius:15px;
+  margin-bottom:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.35);
+  transform:translateY(30px);
+  opacity:0;
+  transition:all 0.6s ease;
+}
+
+.card.visible{ transform:translateY(0); opacity:1; }
+
+.card h2{
+  margin:0 0 12px;
+  font-size:1.4rem;
+  padding-left:12px;
+  border-left:4px solid var(--amber);
+}
+
+.highlight{ color:var(--amber); font-weight:bold; }
+
+/* CTA */
+.cta{
+  background:var(--amber);
+  color:var(--teal-800);
+  text-align:center;
+  padding:30px;
+  border-radius:15px;
+  animation:pulse 2.5s infinite;
+}
+
+.cta h2{ margin-top:0; }
+.cta p{ margin:6px 0; font-weight:600; }
+
+@keyframes pulse{
+  0%,100%{ transform:scale(1); }
+  50%{ transform:scale(1.02); }
+}
+
+/* BUTTONS */
+.auth-buttons{
+  margin-top:15px;
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.signup-btn,
+.login-btn{
+  display:inline-block;
+  padding:12px 24px;
+  text-decoration:none;
+  border-radius:10px;
+  font-weight:bold;
+  transition:all 0.25s ease;
+}
+
+.signup-btn{
+  background:var(--amber);
+  color:var(--teal-800);
+  border:2px solid var(--amber);
+}
+.signup-btn:hover{ background:var(--amber-hover); border-color:var(--amber-hover); transform:scale(1.05); }
+
+.login-btn{
+  background:transparent;
+  color:var(--sky);
+  border:2px solid var(--sky);
+}
+.login-btn:hover{ background:rgba(111,194,212,0.15); transform:scale(1.05); }
+
+.signup-btn:active,
+.login-btn:active{ transform:scale(0.96); }
+
+/* TEAMS BUTTONS */
+#teamsInfo a{
+  display:inline-block;
+  margin:10px 10px 0 0;
+  padding:10px 16px;
+  background:var(--amber);
+  color:var(--teal-800);
+  text-decoration:none;
+  border-radius:8px;
+  font-weight:bold;
+}
+#teamsInfo a:hover{ background:var(--amber-hover); }
+
+/* WHATSAPP */
+.whatsapp{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  z-index:5;
+  background:#25D366;
+  color:white;
+  padding:15px 20px;
+  border-radius:50px;
+  text-decoration:none;
+  font-weight:bold;
+  box-shadow:0 5px 15px rgba(0,0,0,0.35);
+}
+
+/* FOOTER */
+footer{
+  text-align:center;
+  padding:24px 20px 90px;
+  color:var(--mist);
+  background:var(--teal-800);
+  border-top:1px solid rgba(111,194,212,0.25);
+}
+
+:focus-visible{ outline:3px solid var(--amber); outline-offset:3px; }
+
+@media (prefers-reduced-motion: reduce){
+  .symbols span, .cta{ animation:none; }
+  .card{ transition:none; }
+}
+
+/* MOBILE */
+@media(max-width:768px){
+  .logo{ height:70px; }
+  .hero{ flex-direction:column; text-align:center; padding-top:34px; }
+  .hero-text h2{ font-size:2rem; }
+  .hero img{ margin-top:10px; width:90%; max-width:300px; }
+  .auth-buttons{ justify-content:center; }
+  .card h2{ text-align:left; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="symbols" aria-hidden="true">
+  <span style="left:10%; animation-delay:0s;">∫</span>
+  <span style="left:20%; animation-delay:2s;">π</span>
+  <span style="left:30%; animation-delay:4s;">√</span>
+  <span style="left:40%; animation-delay:1s;">Δ</span>
+  <span style="left:50%; animation-delay:3s;">λ</span>
+  <span style="left:60%; animation-delay:5s;">E=mc²</span>
+  <span style="left:75%; animation-delay:6s;">Σ</span>
+  <span style="left:88%; animation-delay:7s;">θ</span>
+</div>
+
+<header>
+  <img src="ScienceUmissed-logo-dark-bg.svg" class="logo" alt="ScienceUmissed Academy">
+</header>
+
+<section class="hero">
+
+  <div class="hero-text">
+
+    <h2>
+      Turning confusion <span>into clarity</span>
+    </h2>
+
+    <p>
+      Helping Grade 11 &amp; 12 students master Mathematics and Physical Sciences.
+    </p>
+
+    <div class="card">
+
+      <h2>Online via Microsoft Teams</h2>
+
+      <div id="teamsInfo">
+        Loading class info...
+      </div>
+
+    </div>
+
+    <div class="auth-buttons">
+
+      <a href="signup.html" class="signup-btn">Sign Up</a>
+
+      <a href="login.html" class="login-btn">Sign In</a>
+
+    </div>
+
+  </div>
+
+  <img src="tutor.png" alt="Tutor">
+
+</section>
+
+<section class="section">
+
+  <div class="card">
+
+    <h2>Schedule</h2>
+
+    <p>
+      <span class="highlight">Grade 11:</span><br>
+      <span id="g11Time">Loading...</span><br>
+      <span id="g11Topic"></span>
+    </p>
+
+    <p>
+      <span class="highlight">Grade 12:</span><br>
+      <span id="g12Time">Loading...</span><br>
+      <span id="g12Topic"></span>
+    </p>
+
+  </div>
+
+  <div class="card">
+
+    <h2>Pricing</h2>
+
+    <p>Group Classes: R150/month</p>
+
+    <p>1-on-1 Online: R150/hour</p>
+
+    <p>1-on-1 Face-to-Face: R200/hour</p>
+
+  </div>
+
+  <div class="cta">
+
+    <h2>Limited spots available!</h2>
+
+    <p>Secure your place today</p>
+
+    <p>Email: tsimbinimark@gmail.com</p>
+
+    <p>Call/Text: +27 648696744</p>
+
+  </div>
+
+</section>
+
+<a class="whatsapp" href="https://wa.me/27648696744" target="_blank" rel="noopener">
+  Chat on WhatsApp
+</a>
+
+<footer>
+  © 2026 ScienceUmissed Academy
+</footer>
+
+<script src="homepage.js"></script>
+
+</body>
+</html>
