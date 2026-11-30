@@ -10,7 +10,7 @@ $("f").onsubmit = async e => {
     const { data, error } = await supabaseClient.auth.signUp({
       email: $("email").value.trim(),
       password: $("pw").value,
-      options: { data: { full_name: $("name").value.trim(), grade: $("grade").value, phone: $("phone").value.trim() } }
+      options: { emailRedirectTo: new URL("confirmed.html", location.href).href, data: { full_name: $("name").value.trim(), grade: $("grade").value, phone: $("phone").value.trim() } }
     });
     $("go").textContent = "Sign Up";
     if (error) return fail(error.message);
